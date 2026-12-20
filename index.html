@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TaskFlow - a simple personal task manager">
+  <title>TaskFlow — Personal Task Manager</title>
+  <style>
+    :root{--bg:#10111a;--panel:#191b28;--panel2:#222436;--text:#f5f5fb;--muted:#a4a7bb;--purple:#8b5cf6;--purple2:#6d3de0;--line:#2c2e42;--green:#35c98a;--red:#ff647c;--amber:#f5bd55}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+    aside{background:#141520;border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;gap:28px}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 10px;font-weight:800;font-size:22px;letter-spacing:-.7px}
+    .brand-mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#a78bfa,#6d3de0);display:grid;place-items:center;font-size:20px}
+    .nav-label{color:#777b92;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.4px;padding:0 12px;margin-bottom:8px}
+    .nav button{width:100%;border:0;background:transparent;color:var(--muted);text-align:left;padding:12px;border-radius:11px;margin:3px 0;display:flex;gap:12px;align-items:center}
+    .nav button.active,.nav button:hover{background:#29213f;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}
+    .side-note{margin-top:auto;background:linear-gradient(145deg,#292044,#1b1b2a);border:1px solid #393052;padding:17px;border-radius:16px}
+    .side-note strong{display:block;margin-bottom:5px}.side-note p{color:var(--muted);font-size:12px;margin:0}
+    main{padding:34px clamp(20px,4vw,58px) 55px;max-width:1500px;width:100%;margin:auto}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:32px}
+    .eyebrow{color:#a78bfa;font-size:12px;font-weight:750;letter-spacing:1px;text-transform:uppercase}
+    h1{font-size:clamp(27px,3vw,36px);letter-spacing:-1.2px;margin:5px 0}.sub{color:var(--muted);margin:0}
+    .avatar{width:42px;height:42px;border-radius:50%;background:#33284e;color:#d8c8ff;display:grid;place-items:center;font-weight:800}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0 30px}
+    .stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px}
+    .stat{padding:19px 21px;display:flex;align-items:center;justify-content:space-between}
+    .stat small{display:block;color:var(--muted);font-weight:600}.stat strong{font-size:29px;letter-spacing:-1px}.stat-icon{width:43px;height:43px;border-radius:13px;background:#30264a;display:grid;place-items:center;font-size:20px}
+    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:17px;flex-wrap:wrap}
+    .search{position:relative;flex:1;min-width:210px}.search span{position:absolute;left:14px;top:10px;color:var(--muted)}
+    input,select{background:#1b1d2b;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;outline:none}
+    input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8b5cf622}
+    .search input{width:100%;padding-left:40px}.filters{display:flex;gap:9px;flex-wrap:wrap}
+    .btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700}.primary{background:linear-gradient(135deg,var(--purple),var(--purple2));color:white;box-shadow:0 6px 18px #6d3de033}.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}.ghost{background:#252739;color:#d9daea;border:1px solid var(--line)}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 0 13px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+    .task-list{display:grid;gap:10px}.task{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;display:flex;align-items:center;gap:13px;transition:.15s}.task:hover{border-color:#51416f}
+    .check{appearance:none;width:20px;height:20px;flex:none;border:1.7px solid #777b94;border-radius:7px;background:transparent;cursor:pointer;position:relative}.check:checked{background:var(--green);border-color:var(--green)}.check:checked:after{content:"✓";position:absolute;color:#10111a;font-size:14px;font-weight:900;left:3px;top:-1px}
+    .task-info{flex:1;min-width:0}.task-title{font-weight:700;overflow-wrap:anywhere}.task.done .task-title{text-decoration:line-through;color:#85899e}.task-meta{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:12px}
+    .tag{border-radius:99px;padding:3px 8px;font-size:10px;font-weight:800;letter-spacing:.2px;background:#292b3d;color:#c4c6d8}.priority{display:inline-flex;align-items:center;gap:5px}.dot{width:6px;height:6px;border-radius:50%;display:inline-block}.high .dot{background:var(--red)}.medium .dot{background:var(--amber)}.low .dot{background:var(--green)}
+    .task-actions{display:flex;gap:6px}.icon-btn{border:0;background:transparent;color:#9da0b4;border-radius:8px;padding:7px}.icon-btn:hover{background:#303246;color:white}
+    .empty{padding:48px 20px;text-align:center;border:1px dashed #41435a;border-radius:15px;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:5px}
+    .modal-backdrop{position:fixed;inset:0;background:#05060bc9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-backdrop.open{display:flex}
+    .modal{width:min(100%,490px);background:#1b1d2b;border:1px solid #383a50;border-radius:19px;padding:24px;box-shadow:0 25px 80px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.modal h2{margin:0;font-size:20px}.close{background:transparent;border:0;color:var(--muted);font-size:23px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#c3c5d5;font-weight:700}.field input,.field select{width:100%}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+    .toast{position:fixed;bottom:22px;right:22px;background:#24263a;border:1px solid #454760;padding:12px 17px;border-radius:11px;box-shadow:0 8px 30px #0006;display:none;z-index:10}.toast.show{display:block}
+    footer{color:#666a80;text-align:center;font-size:11px;margin-top:36px}
+    @media(max-width:850px){.app{grid-template-columns:1fr}aside{padding:15px 18px;flex-direction:row;align-items:center;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line)}.nav-label,.side-note{display:none}.nav{display:flex;gap:4px}.nav button{width:auto;padding:9px}.nav button span:last-child{display:none}.brand{padding:0;font-size:19px}main{padding-top:26px}}
+
+    .upgrade-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:0 0 22px}.upgrade-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.upgrade-panel h2{font-size:16px;margin:0 0 12px}.xp-track{height:9px;background:#303247;border-radius:99px;overflow:hidden}.xp-track span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#b69aff);border-radius:99px;width:0;transition:width .2s}.xp-line{display:flex;justify-content:space-between;gap:8px;margin:7px 0;color:var(--muted);font-size:12px}.level-pill{background:#332653;color:#e4d8ff;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:800}.achievements{display:flex;flex-wrap:wrap;gap:7px}.achievement{padding:7px 9px;border-radius:9px;background:#252739;color:#888ba0;font-size:11px;border:1px solid var(--line)}.achievement.unlocked{background:#30234a;color:#e6d9ff;border-color:#7050b6}.focus-analytics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 22px}.timer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.timer-display{font-size:30px;font-weight:850;letter-spacing:-1px}.timer-actions{display:flex;gap:7px;flex-wrap:wrap}.timer-actions .btn{padding:8px 11px;font-size:12px}.chart-bars{height:78px;display:flex;align-items:end;gap:8px;margin-top:10px}.chart-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px}.chart-bar{width:70%;max-width:25px;background:linear-gradient(180deg,#b69aff,#7043d8);border-radius:5px 5px 2px 2px;min-height:3px}.chart-col small{font-size:10px;color:var(--muted)}.chart-col b{font-size:10px;color:#ddd2ff}@media(max-width:700px){.upgrade-grid,.focus-analytics{grid-template-columns:1fr}}
+    @media(max-width:580px){aside{gap:8px}.nav button{padding:8px}.stats{gap:8px}.stat{padding:13px 11px;display:block}.stat strong{font-size:24px}.stat-icon{display:none}.toolbar{align-items:stretch}.filters{width:100%}.filters select{flex:1;min-width:0}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.task{padding:12px}.top{margin-bottom:22px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-mark">✓</div>TaskFlow</div>
+    <div class="nav">
+      <div>
+        <div class="nav-label">Workspace</div>
+        <button class="active" data-filter="all"><span class="ico">▦</span><span>All tasks</span></button>
+        <button data-filter="today"><span class="ico">◷</span><span>Due today</span></button>
+        <button data-filter="pending"><span class="ico">◯</span><span>Pending</span></button>
+        <button data-filter="completed"><span class="ico">✓</span><span>Completed</span></button>
+      </div>
+    </div>
+    <div class="side-note"><strong>Small steps add up.</strong><p>Plan your day, focus on what matters, and celebrate your progress.</p></div>
+  </aside>
+  <main>
+    <header class="top">
+      <div><div class="eyebrow">PERSONAL WORKSPACE</div><h1>Good evening 👋</h1><p class="sub">Make today count. One task at a time.</p></div>
+      <div class="avatar" title="Your profile">TF</div>
+    </header>
+    <section class="stats">
+      <div class="stat"><div><small>Total tasks</small><strong id="totalCount">0</strong></div><div class="stat-icon">▤</div></div>
+      <div class="stat"><div><small>Pending</small><strong id="pendingCount">0</strong></div><div class="stat-icon">◷</div></div>
+      <div class="stat"><div><small>Completed</small><strong id="completedCount">0</strong></div><div class="stat-icon">✓</div></div>
+    </section>
+
+    <div class="upgrade-grid">
+      <section class="upgrade-panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>⚡ Your progress</h2><span class="level-pill" id="levelLabel">LEVEL 1</span></div><div class="xp-line"><b id="xpLabel">0 XP</b><span id="nextLevelLabel">100 XP to level 2</span></div><div class="xp-track"><span id="xpBar"></span></div><div class="xp-line"><span id="streakLabel">🔥 0-day streak</span><span>+10 XP per task</span></div></section>
+      <section class="upgrade-panel"><h2>🏆 Achievements</h2><div class="achievements" id="achievements"></div></section>
+    </div>
+    <div class="focus-analytics">
+      <section class="upgrade-panel"><h2>⏱ Focus timer</h2><div class="timer-row"><div><div class="timer-display" id="timerDisplay">25:00</div><div class="muted" id="timerStatus">Ready for a focus session</div></div><div class="timer-actions"><button class="btn primary" id="timerStart">Start</button><button class="btn ghost" id="timerReset">Reset</button></div></div><div class="timer-actions" style="margin-top:12px"><button class="btn ghost" data-minutes="25">25 min focus</button><button class="btn ghost" data-minutes="5">5 min break</button><button class="btn ghost" data-minutes="15">15 min break</button></div><div class="muted" style="margin-top:10px">Completed focus sessions: <b id="sessionCount">0</b></div></section>
+      <section class="upgrade-panel"><h2>📈 Weekly productivity</h2><div class="xp-line"><b id="weekTotal">0 tasks completed</b><span id="completionRate">0% overall</span></div><div class="chart-bars" id="weeklyChart"></div></section>
+    </div>
+    <div class="toolbar">
+      <div class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search your tasks..."></div>
+      <div class="filters">
+        <select id="categoryFilter" aria-label="Filter by category"><option value="all">All categories</option><option>Work</option><option>Personal</option><option>Study</option><option>Other</option></select>
+        <select id="sortFilter" aria-label="Sort tasks"><option value="newest">Newest first</option><option value="due">Due date</option><option value="priority">Priority</option></select>
+        <button class="btn primary" id="addBtn">＋ Add task</button>
+      </div>
+    </div>
+    <div class="section-head"><h2 id="listTitle">Your tasks</h2><span class="muted" id="taskCountLabel">0 tasks</span></div>
+    <section class="task-list" id="taskList"></section>
+    <footer>TaskFlow · Your tasks are saved in this browser using LocalStorage.</footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 id="modalTitle">Add a task</h2><button class="close" id="closeModal" aria-label="Close">×</button></div>
+    <form id="taskForm">
+      <div class="form-grid">
+        <div class="field full"><label for="taskTitle">Task name</label><input id="taskTitle" maxlength="100" placeholder="e.g. Finish my portfolio" required></div>
+        <div class="field"><label for="taskCategory">Category</label><select id="taskCategory"><option>Personal</option><option>Work</option><option>Study</option><option>Other</option></select></div>
+        <div class="field"><label for="taskPriority">Priority</label><select id="taskPriority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+        <div class="field full"><label for="taskDue">Due date</label><input id="taskDue" type="date"></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn ghost" id="cancelBtn">Cancel</button><button class="btn primary" type="submit">Save task</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'taskflow_tasks_v1';
+  const sample = [
+    {id:1,title:'Finish my CV',category:'Personal',priority:'High',due:dateOffset(0),done:false,created:Date.now()-5000},
+    {id:2,title:'Practise JavaScript',category:'Study',priority:'Medium',due:dateOffset(1),done:false,created:Date.now()-4000},
+    {id:3,title:'Update my GitHub profile',category:'Work',priority:'Low',due:'',done:true,created:Date.now()-3000}
+  ];
+  function dateOffset(n){const d=new Date();d.setDate(d.getDate()+n);return localDate(d)}
+  function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+  let tasks;
+  try { tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || sample; } catch { tasks = sample; }
+  let activeFilter='all', editingId=null;
+  const priorityOrder={High:0,Medium:1,Low:2};
+  const escapeHTML = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(tasks));render()}
+  function showToast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+  function prettyDate(value){if(!value)return 'No due date';const d=new Date(value+'T00:00:00');return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+  function render(){
+    const completed=tasks.filter(t=>t.done).length;
+    $('totalCount').textContent=tasks.length;$('pendingCount').textContent=tasks.length-completed;$('completedCount').textContent=completed;
+    let visible=tasks.filter(t=>{
+      if(activeFilter==='pending'&&t.done)return false;
+      if(activeFilter==='completed'&&!t.done)return false;
+      if(activeFilter==='today'&&(t.due!==localDate(new Date())||t.done))return false;
+      const q=$('searchInput').value.trim().toLowerCase();
+      if(q&&!(`${t.title} ${t.category} ${t.priority}`.toLowerCase().includes(q)))return false;
+      const cat=$('categoryFilter').value;
+      if(cat!=='all'&&t.category!==cat)return false;
+      return true;
+    });
+    const sort=$('sortFilter').value;
+    visible.sort((a,b)=>sort==='due'?(a.due||'9999').localeCompare(b.due||'9999'):sort==='priority'?priorityOrder[a.priority]-priorityOrder[b.priority]:b.created-a.created);
+    $('taskCountLabel').textContent=`${visible.length} ${visible.length===1?'task':'tasks'}`;
+    $('listTitle').textContent=({all:'Your tasks',today:'Due today',pending:'Pending tasks',completed:'Completed tasks'})[activeFilter];
+    if(!visible.length){$('taskList').innerHTML='<div class="empty"><b>Nothing here yet</b>Try adding a task or changing your filters.</div>';return}
+    $('taskList').innerHTML=visible.map(t=>`
+      <article class="task ${t.done?'done':''}">
+        <input class="check" type="checkbox" data-action="toggle" data-id="${t.id}" ${t.done?'checked':''} aria-label="Mark ${escapeHTML(t.title)} as ${t.done?'pending':'completed'}">
+        <div class="task-info"><div class="task-title">${escapeHTML(t.title)}</div>
+          <div class="task-meta"><span class="tag">${escapeHTML(t.category)}</span><span class="priority ${t.priority.toLowerCase()}"><i class="dot"></i>${t.priority} priority</span><span>◷ ${prettyDate(t.due)}</span></div>
+        </div>
+        <div class="task-actions"><button class="icon-btn" data-action="edit" data-id="${t.id}" title="Edit task" aria-label="Edit task">✎</button><button class="icon-btn" data-action="delete" data-id="${t.id}" title="Delete task" aria-label="Delete task">⌫</button></div>
+      </article>`).join('');
+  }
+  function openModal(task=null){
+    editingId=task?task.id:null;$('modalTitle').textContent=task?'Edit task':'Add a task';
+    $('taskTitle').value=task?task.title:'';$('taskCategory').value=task?task.category:'Personal';
+    $('taskPriority').value=task?task.priority:'Medium';$('taskDue').value=task?task.due:'';
+    $('modalBackdrop').classList.add('open');$('taskTitle').focus();
+  }
+  function closeModal(){$('modalBackdrop').classList.remove('open');$('taskForm').reset();editingId=null}
+  $('addBtn').addEventListener('click',()=>openModal());
+  $('closeModal').addEventListener('click',closeModal);$('cancelBtn').addEventListener('click',closeModal);
+  $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+  $('taskForm').addEventListener('submit',e=>{
+    e.preventDefault();const title=$('taskTitle').value.trim();if(!title)return;
+    const data={title,category:$('taskCategory').value,priority:$('taskPriority').value,due:$('taskDue').value};
+    if(editingId!==null){tasks=tasks.map(t=>t.id===editingId?{...t,...data}:t);showToast('Task updated')}
+    else{tasks.unshift({id:Date.now(),...data,done:false,created:Date.now()});showToast('Task added')}
+    closeModal();save();
+  });
+  $('taskList').addEventListener('click',e=>{
+    const btn=e.target.closest('[data-action]');if(!btn)return;
+    const id=Number(btn.dataset.id),action=btn.dataset.action,task=tasks.find(t=>t.id===id);if(!task)return;
+    if(action==='edit')openModal(task);
+    if(action==='delete'&&confirm(`Delete "${task.title}"?`)){tasks=tasks.filter(t=>t.id!==id);save();showToast('Task deleted')}
+  });
+  $('taskList').addEventListener('change',e=>{
+    if(e.target.dataset.action==='toggle'){const id=Number(e.target.dataset.id);tasks=tasks.map(t=>t.id===id?{...t,done:e.target.checked}:t);save();showToast(e.target.checked?'Task completed':'Task marked pending')}
+  });
+  document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
+    activeFilter=btn.dataset.filter;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===btn));render();
+  }));
+  ['searchInput','categoryFilter','sortFilter'].forEach(id=>$(id).addEventListener('input',render));
+  // Gamification progress is stored separately from the task list.
+  const META_KEY='taskflow_progress_v1';
+  let meta;try{meta=JSON.parse(localStorage.getItem(META_KEY))||{xp:0,streak:0,lastActive:null,sessions:0,unlocked:[]}}catch{meta={xp:0,streak:0,lastActive:null,sessions:0,unlocked:[]}}
+  function dayKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+  function saveMeta(){localStorage.setItem(META_KEY,JSON.stringify(meta))}
+  function streakUpdate(){const today=dayKey(new Date()),y=new Date();y.setDate(y.getDate()-1);if(meta.lastActive!==today){meta.streak=meta.lastActive===dayKey(y)?meta.streak+1:1;meta.lastActive=today}}
+  function updateExtras(){
+    const level=Math.floor(meta.xp/100)+1,within=meta.xp%100,done=tasks.filter(t=>t.done).length;
+    $('levelLabel').textContent='LEVEL '+level;$('xpLabel').textContent=meta.xp+' XP';$('nextLevelLabel').textContent=(100-within)+' XP to level '+(level+1);$('xpBar').style.width=within+'%';$('streakLabel').textContent='🔥 '+meta.streak+'-day streak';$('sessionCount').textContent=meta.sessions;
+    const defs=[['🌱 First step',done>=1],['⚡ Getting serious',done>=10],['🏆 Productivity beast',done>=50],['🔥 Seven-day streak',meta.streak>=7],['🎯 Deep focus',meta.sessions>=5]];
+    $('achievements').innerHTML=defs.map(([name,ok])=>'<span class="achievement '+(ok?'unlocked':'')+'">'+name+'</span>').join('');
+    const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=dayKey(d);days.push({label:d.toLocaleDateString(undefined,{weekday:'short'}),count:tasks.filter(t=>t.done&&t.completedAt&&dayKey(new Date(t.completedAt))===key).length})}
+    const max=Math.max(1,...days.map(x=>x.count));$('weeklyChart').innerHTML=days.map(x=>'<div class="chart-col"><b>'+x.count+'</b><div class="chart-bar" style="height:'+Math.max(3,x.count/max*48)+'px"></div><small>'+x.label+'</small></div>').join('');
+    $('weekTotal').textContent=days.reduce((a,x)=>a+x.count,0)+' tasks completed';$('completionRate').textContent=(tasks.length?Math.round(done/tasks.length*100):0)+'% overall';saveMeta();
+  }
+  // Replace completion handling so XP is awarded once per completed task.
+  $('taskList').addEventListener('change',e=>{if(e.target.dataset.action==='toggle'){const id=Number(e.target.dataset.id),done=e.target.checked;tasks=tasks.map(t=>t.id===id?{...t,done,completedAt:done?Date.now():null}:t);if(done){meta.xp+=10;streakUpdate();showToast('Task completed · +10 XP!')}saveMeta();save()}});
+  // Pomodoro timer: 25-minute focus, 5- or 15-minute breaks.
+  let timerDuration=25*60,timerRemaining=timerDuration,timerMode='Focus',timerHandle=null;
+  function paintTimer(){const m=Math.floor(timerRemaining/60),sec=timerRemaining%60;$('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');$('timerStart').textContent=timerHandle?'Pause':'Start';$('timerStatus').textContent=timerHandle?'Stay focused':(timerRemaining===timerDuration?'Ready for a '+timerMode.toLowerCase()+' session':'Timer paused')}
+  function stopTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null}paintTimer()}
+  $('timerStart').addEventListener('click',()=>{if(timerHandle){stopTimer();return}if(timerRemaining<=0)timerRemaining=timerDuration;timerHandle=setInterval(()=>{timerRemaining--;if(timerRemaining<=0){stopTimer();timerRemaining=0;if(timerMode==='Focus'){meta.sessions++;saveMeta();updateExtras();showToast('Focus session complete! Great work.')}else showToast('Break finished. Ready to focus?')}paintTimer()},1000);paintTimer()});
+  $('timerReset').addEventListener('click',()=>{stopTimer();timerRemaining=timerDuration;paintTimer()});
+  document.querySelectorAll('[data-minutes]').forEach(b=>b.addEventListener('click',()=>{stopTimer();timerDuration=Number(b.dataset.minutes)*60;timerRemaining=timerDuration;timerMode=timerDuration===300?'Short break':timerDuration===900?'Long break':'Focus';paintTimer()}));
+  const originalRender=render;
+  // Refresh the extra dashboard widgets whenever the task list is rendered.
+  const observer=new MutationObserver(()=>updateExtras());observer.observe($('taskList'),{childList:true});
+  paintTimer();updateExtras();
+  render();
+})();
+</script>
+</body>
+</html>
